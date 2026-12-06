@@ -55,7 +55,7 @@ pre-commit run cve-lite --all-files --hook-stage pre-push
 - **Quality CI (`.github/workflows/quality.yml`):** Runs locked Bun install, Biome lint/format check, Moon `typecheck`, `test`, and `build`.
 - **Gitleaks CI (`.github/workflows/gitleaks.yml`):** Scans full repository history using the SHA-256-verified open-source Gitleaks CLI binary (`v8.30.1`).
 - **OSV-Scanner CI (`.github/workflows/osv-scanner.yml`):** Runs a weekly/default-branch inventory scan uploaded as SARIF to GitHub Code Scanning plus a blocking PR differential scan (`fail-on-vuln: true`).
-- **Signed commits & releases:** `main` requires verified signed commits and passing status checks. Releases are managed by `release-please` (`0.1.0`, `always-bump-minor`, `always-update: true`) with serialized concurrency, a stale-head guard, and SSH re-signing of release PR commits. Merging a release PR is always a manual maintainer decision.
+- **Signed commits & releases:** `main` requires verified signed commits and passing status checks. Releases are managed by `release-please` (`0.0.0` unreleased baseline + `initial-version: "0.1.0"`, `versioning: "default"`, `bump-minor-pre-major: true`, `always-update: true`) with serialized concurrency, a stale-head guard, and SSH re-signing of release PR commits. Merging a release PR is always a manual maintainer decision.
 
 ## Secrets & environment placeholders
 

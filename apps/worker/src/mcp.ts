@@ -23,11 +23,11 @@ import {
   searchTree,
   type TreeEntryKind,
   utf8ByteLength,
-} from "@gizzi/memfs";
+} from "@lasting-trace/memfs";
 import {
   DEFAULT_MCP_ORIGIN,
-  GIZZI_SCOPE_READ,
-  GIZZI_SCOPE_WRITE,
+  LASTING_TRACE_SCOPE_READ,
+  LASTING_TRACE_SCOPE_WRITE,
   type OAuthGrantProps,
   resolveOrigin,
   WORKER_VERSION,
@@ -67,7 +67,7 @@ const MAX_HEADLINE_CHARS = 200;
 const GIT_OID_RE = /^[0-9a-f]{40}$/i;
 
 const SERVER_INSTRUCTIONS = [
-  "Gizzi provides Letta MemFS v2 Git-backed memory and canonical skills stored directly in the user's selected GitHub repository.",
+  "Lasting Trace provides Letta MemFS v2 Git-backed memory and canonical skills stored directly in the user's selected GitHub repository.",
   "Call `boot` once at session start to load core memory blocks and the deferred-memory routing table.",
   "Use `read` to open deferred memory files or `skills/**`, and preview edits with `commit(dry_run=true)` before publishing atomic signed commits.",
   "Create a backup tag via `tag_backup` before major reorganizations or defragmentation.",
@@ -778,7 +778,7 @@ function formatGitHubErrorForTool(error: GitHubApiError): ToolCallResult {
   }
   if (error.code === "UNAUTHORIZED") {
     return toolError(
-      "GitHub rejected the current authorization token. Reconnect Gizzi if the issue persists.",
+      "GitHub rejected the current authorization token. Reconnect Lasting Trace if the issue persists.",
       { code: "GITHUB_UNAUTHORIZED", status: error.status },
     );
   }
@@ -1033,7 +1033,7 @@ async function handleBootTool(params: {
     );
   }
 
-  const summaryHeader = `# Gizzi Memory Boot (${params.props.repoFullName}@${branch}, HEAD ${snapshot.headOid?.slice(0, 8) ?? "none"})`;
+  const summaryHeader = `# Lasting Trace Memory Boot (${params.props.repoFullName}@${branch}, HEAD ${snapshot.headOid?.slice(0, 8) ?? "none"})`;
   const text =
     prompt.length > 0
       ? `${summaryHeader}\n\n${prompt}`
@@ -2154,7 +2154,7 @@ function buildExpiredGitHubBearerResponse(env: WorkerEnv): Response {
     JSON.stringify({
       error: "invalid_token",
       error_description:
-        "GitHub authorization expired or was revoked; please re-authorize Gizzi.",
+        "GitHub authorization expired or was revoked; please re-authorize Lasting Trace.",
     }),
     {
       status: 401,
@@ -2170,7 +2170,7 @@ function buildExpiredGitHubBearerResponse(env: WorkerEnv): Response {
 /**
  * Create the stateless Streamable HTTP `/mcp` handler wiring all 8 MemFS v2 MCP tools
  * (`boot`, `read`, `commit`, `search`, `list`, `doctor`, `init`, `tag_backup`) onto
- * `@gizzi/memfs`, `GitHubClient`, and the shared `EncryptedTokenStore`.
+ * `@lasting-trace/memfs`, `GitHubClient`, and the shared `EncryptedTokenStore`.
  */
 export function createMcpHandler(
   deps: McpHandlerDependencies = {},
@@ -2382,8 +2382,8 @@ export function createMcpHandler(
                 },
               },
               serverInfo: {
-                name: "gizzi-memory",
-                title: "Gizzi Memory MCP",
+                name: "lasting-trace",
+                title: "Lasting Trace MCP",
                 version: WORKER_VERSION,
               },
               instructions: SERVER_INSTRUCTIONS,
@@ -2475,17 +2475,20 @@ export function createMcpHandler(
           (toolName === "commit" && rawArgs.dry_run !== true);
 
         if (needsWriteScope) {
-          if (!scopes.has(GIZZI_SCOPE_READ) || !scopes.has(GIZZI_SCOPE_WRITE)) {
+          if (
+            !scopes.has(LASTING_TRACE_SCOPE_READ) ||
+            !scopes.has(LASTING_TRACE_SCOPE_WRITE)
+          ) {
             return insufficientScope(
               ctx.auth,
-              [GIZZI_SCOPE_READ, GIZZI_SCOPE_WRITE],
+              [LASTING_TRACE_SCOPE_READ, LASTING_TRACE_SCOPE_WRITE],
               "Write access (memory:write) is required to modify your memory repository.",
             );
           }
-        } else if (!scopes.has(GIZZI_SCOPE_READ)) {
+        } else if (!scopes.has(LASTING_TRACE_SCOPE_READ)) {
           return insufficientScope(
             ctx.auth,
-            [GIZZI_SCOPE_READ],
+            [LASTING_TRACE_SCOPE_READ],
             "Read access (memory:read) is required to read your memory repository.",
           );
         }

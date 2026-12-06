@@ -1,14 +1,14 @@
 {
-  "name": "gizzi",
+  "name": "lasting-trace",
   "version": "0.1.0",
   "private": true,
   "description": "Cross-org Letta MemFS v2 Git-backed memory and canonical skills for Antigravity via remote MCP.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/gizzi-app/gizzi.git"
+    "url": "https://github.com/lasting-trace/lasting-trace.git"
   },
-  "homepage": "https://gizzi.app",
+  "homepage": "https://lastingtrace.dev",
   "packageManager": "bun@1.4.5",
   "workspaces": [
     "packages/*",

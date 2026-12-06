@@ -78,7 +78,7 @@ describe("AES-256-GCM encryption key ring and AAD envelopes", () => {
     const ringV1 = await parseEncryptionKeyRing(key1);
     expect(ringV1.activeKeyId).toBe("k1");
 
-    const aad = "gizzi:github-token:v1:rec_123:42:kaaloo/agent-memory";
+    const aad = "lasting-trace:github-token:v1:rec_123:42:kaaloo/agent-memory";
     const secret = JSON.stringify({ accessToken: "ghu_secret_token_123" });
 
     const env1 = await encryptSecret(ringV1, secret, aad);
@@ -115,12 +115,12 @@ describe("AES-256-GCM encryption key ring and AAD envelopes", () => {
 
   it("rejects wrong AAD, tampered ciphertext/IV, and malformed envelopes", async () => {
     const ring = await parseEncryptionKeyRing(makeKeyBase64(0x5a));
-    const aad = "gizzi:github-token:v1:rec_a:1:alice/mem";
+    const aad = "lasting-trace:github-token:v1:rec_a:1:alice/mem";
     const env = await encryptSecret(ring, "ghu_super_secret", aad);
 
     // Wrong AAD must fail authentication
     await expect(
-      decryptSecret(ring, env, "gizzi:github-token:v1:rec_a:2:bob/mem"),
+      decryptSecret(ring, env, "lasting-trace:github-token:v1:rec_a:2:bob/mem"),
     ).rejects.toMatchObject({ code: "DECRYPTION_FAILED" });
 
     // Flip 1 bit in ciphertext
@@ -189,24 +189,24 @@ describe("PKCE SHA-256, randomBase64Url, timingSafeEqual, and resolveOrigin", ()
   });
 
   it("validates and normalizes HTTP(S) origins strictly", () => {
-    expect(resolveOrigin(undefined, "https://mcp.gizzi.app")).toBe(
-      "https://mcp.gizzi.app",
+    expect(resolveOrigin(undefined, "https://mcp.lastingtrace.dev")).toBe(
+      "https://mcp.lastingtrace.dev",
     );
-    expect(resolveOrigin("https://gizzi.app/", "https://fallback.test")).toBe(
-      "https://gizzi.app",
-    );
+    expect(
+      resolveOrigin("https://lastingtrace.dev/", "https://fallback.test"),
+    ).toBe("https://lastingtrace.dev");
     expect(resolveOrigin("http://localhost:8787/", "https://x.test")).toBe(
       "http://localhost:8787",
     );
 
     for (const bad of [
-      "ftp://gizzi.app",
-      "https://user:pass@gizzi.app",
-      "https://gizzi.app/path",
-      "https://gizzi.app?q=1",
+      "ftp://lastingtrace.dev",
+      "https://user:pass@lastingtrace.dev",
+      "https://lastingtrace.dev/path",
+      "https://lastingtrace.dev?q=1",
       "not a url",
     ]) {
-      expect(() => resolveOrigin(bad, "https://gizzi.app")).toThrow();
+      expect(() => resolveOrigin(bad, "https://lastingtrace.dev")).toThrow();
     }
   });
 });

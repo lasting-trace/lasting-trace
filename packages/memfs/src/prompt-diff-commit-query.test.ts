@@ -12,8 +12,8 @@ describe("renderBootPrompt", () => {
   it("renders alphabetical core blocks and <memory>/<deferred-memory> excluding skills/", () => {
     const tree = {
       ...buildInitScaffold(),
-      "skills/gizzi/SKILL.md":
-        "---\nname: gizzi\ndescription: Skill.\n---\n\nSkill.\n",
+      "skills/lasting-trace/SKILL.md":
+        "---\nname: lasting-trace\ndescription: Skill.\n---\n\nSkill.\n",
       "unindexed/note.md":
         "---\nname: note\ndescription: No MEMORY.md in dir.\n---\n\nBody.\n",
     };
@@ -86,9 +86,9 @@ describe("planCommit (dry_run, auto-indexing, skills parity, and security guards
     const plan = planCommit(base, {
       writes: [
         {
-          path: "projects/gizzi.md",
+          path: "projects/lasting-trace.md",
           content:
-            "---\nname: gizzi\ndescription: Gizzi MemFS v2 MCP plugin.\n---\n\nArchitecture summary.\n",
+            "---\nname: lasting-trace\ndescription: Lasting Trace MemFS v2 MCP plugin.\n---\n\nArchitecture summary.\n",
         },
       ],
     });
@@ -98,16 +98,16 @@ describe("planCommit (dry_run, auto-indexing, skills parity, and security guards
     expect(plan.autoIndexedPaths).toEqual(["projects/MEMORY.md"]);
     expect(plan.additions.map((a) => a.path)).toEqual([
       "projects/MEMORY.md",
-      "projects/gizzi.md",
+      "projects/lasting-trace.md",
     ]);
     expect(plan.deletions).toEqual([]);
-    expect(plan.unifiedDiff).toContain("+++ b/projects/gizzi.md");
+    expect(plan.unifiedDiff).toContain("+++ b/projects/lasting-trace.md");
     expect(plan.unifiedDiff).toContain(
-      "+- [`gizzi`](projects/gizzi.md) — Gizzi MemFS v2 MCP plugin.",
+      "+- [`lasting-trace`](projects/lasting-trace.md) — Lasting Trace MemFS v2 MCP plugin.",
     );
     // Immutability check
     expect(base["projects/MEMORY.md"]).toBe(baseProjectsIndex);
-    expect(Object.hasOwn(base, "projects/gizzi.md")).toBe(false);
+    expect(Object.hasOwn(base, "projects/lasting-trace.md")).toBe(false);
   });
 
   it("handles new subdirectory creation, deletions, and no-op writes cleanly", () => {
@@ -267,10 +267,10 @@ describe("listTree and searchTree", () => {
   it("lists entries with accurate kinds, filters by prefix and includeSkills, and searches literal + regex safely", () => {
     const tree = {
       ...buildInitScaffold(),
-      "projects/gizzi.md":
-        "---\nname: gizzi\ndescription: Gizzi MCP memory plugin.\n---\n\nSupports OAuth 2.1 PKCE.\n",
-      "skills/gizzi/SKILL.md":
-        "---\nname: gizzi\ndescription: Skill guide.\n---\n\nRun boot once per session.\n",
+      "projects/lasting-trace.md":
+        "---\nname: lasting-trace\ndescription: Lasting Trace MCP memory plugin.\n---\n\nSupports OAuth 2.1 PKCE.\n",
+      "skills/lasting-trace/SKILL.md":
+        "---\nname: lasting-trace\ndescription: Skill guide.\n---\n\nRun boot once per session.\n",
     };
 
     const all = listTree(tree);
@@ -279,25 +279,27 @@ describe("listTree and searchTree", () => {
     );
     expect(all.find((e) => e.path === "human.md")?.kind).toBe("core");
     expect(all.find((e) => e.path === "MEMORY.md")?.kind).toBe("index");
-    expect(all.find((e) => e.path === "projects/gizzi.md")?.kind).toBe(
+    expect(all.find((e) => e.path === "projects/lasting-trace.md")?.kind).toBe(
       "deferred",
     );
-    expect(all.find((e) => e.path === "skills/gizzi/SKILL.md")?.kind).toBe(
-      "skill",
-    );
+    expect(
+      all.find((e) => e.path === "skills/lasting-trace/SKILL.md")?.kind,
+    ).toBe("skill");
     expect(all.find((e) => e.path === "README.markdown")?.kind).toBe("other");
 
     const noSkills = listTree(tree, { includeSkills: false });
     expect(noSkills.some((e) => e.path.startsWith("skills/"))).toBe(false);
 
     const onlySkills = listTree(tree, { prefix: "skills/" });
-    expect(onlySkills.map((e) => e.path)).toEqual(["skills/gizzi/SKILL.md"]);
+    expect(onlySkills.map((e) => e.path)).toEqual([
+      "skills/lasting-trace/SKILL.md",
+    ]);
 
     const lit = searchTree(tree, { query: "pkce" });
     expect(lit.error).toBeNull();
     expect(lit.matches).toEqual([
       {
-        path: "projects/gizzi.md",
+        path: "projects/lasting-trace.md",
         line: 6,
         column: 20,
         text: "Supports OAuth 2.1 PKCE.",

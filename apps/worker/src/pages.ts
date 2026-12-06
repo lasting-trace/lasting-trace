@@ -1,8 +1,8 @@
 import type { ConsentDescription } from "@cloudflare/workers-oauth-provider";
 import {
-  GIZZI_SCOPE_OFFLINE,
-  GIZZI_SCOPE_READ,
-  GIZZI_SCOPE_WRITE,
+  LASTING_TRACE_SCOPE_OFFLINE,
+  LASTING_TRACE_SCOPE_READ,
+  LASTING_TRACE_SCOPE_WRITE,
 } from "./env.ts";
 import type { AccessibleRepo } from "./github.ts";
 
@@ -29,17 +29,17 @@ export const SECURITY_HTML_HEADERS: Readonly<Record<string, string>> = {
 const SCOPE_LABELS: Readonly<
   Record<string, { readonly title: string; readonly summary: string }>
 > = {
-  [GIZZI_SCOPE_READ]: {
+  [LASTING_TRACE_SCOPE_READ]: {
     title: "Read memory & skills",
     summary:
       "Boot your memory index, read Markdown memory files and skills, search, and run MemFS diagnostics.",
   },
-  [GIZZI_SCOPE_WRITE]: {
+  [LASTING_TRACE_SCOPE_WRITE]: {
     title: "Commit memory updates",
     summary:
       "Create verified Git commits, initialize empty memory repositories, and create backup tags.",
   },
-  [GIZZI_SCOPE_OFFLINE]: {
+  [LASTING_TRACE_SCOPE_OFFLINE]: {
     title: "Stay connected (refresh tokens)",
     summary:
       "Keep your MCP session active across conversations without prompting on every hour.",
@@ -325,7 +325,7 @@ function renderShell(params: {
       <header class="brand">
         ${MEMORY_STRATA_LOGO_SVG}
         <div>
-          <strong>Gizzi</strong>
+          <strong>Lasting Trace</strong>
           <span>${escapeHtml(params.subtitle)}</span>
         </div>
       </header>
@@ -335,7 +335,7 @@ function renderShell(params: {
       <a href="${escapeHtml(params.siteOrigin)}/">Home</a>
       <a href="${escapeHtml(params.siteOrigin)}/privacy">Privacy</a>
       <a href="${escapeHtml(params.siteOrigin)}/terms">Terms</a>
-      <a href="https://github.com/gizzi-app/gizzi" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://github.com/lasting-trace/lasting-trace" target="_blank" rel="noopener noreferrer">GitHub</a>
     </footer>
   </main>
 </body>
@@ -350,27 +350,27 @@ export interface StaticPageOptions {
 
 export function renderLandingPage(options: StaticPageOptions): string {
   const mcpUrl = `${options.mcpOrigin}/mcp`;
-  const appSlug = options.githubAppSlug ?? "gizzi-memory";
+  const appSlug = options.githubAppSlug ?? "lasting-trace";
   const installUrl = `https://github.com/apps/${encodeURIComponent(appSlug)}/installations/new`;
   const bodyHtml = `
     <h1>Git-backed memory for every AI workspace</h1>
-    <p>Gizzi gives Antigravity and MCP-compatible agents persistent, auditable MemFS v2 memory and portable skills stored directly in <strong>your own private GitHub repository</strong>.</p>
+    <p>Lasting Trace gives Antigravity and MCP-compatible agents persistent, auditable MemFS v2 memory and portable skills stored directly in <strong>your own private GitHub repository</strong>.</p>
     <div class="callout callout-info">
       <strong>Remote MCP endpoint:</strong> <code>${escapeHtml(mcpUrl)}</code>
     </div>
     <h2>How it works</h2>
     <ul>
-      <li><strong>Zero server-side memory storage:</strong> Gizzi never persists your Markdown notes or skills. Reads and verified Git commits flow directly between your MCP session and GitHub.</li>
+      <li><strong>Zero server-side memory storage:</strong> Lasting Trace never persists your Markdown notes or skills. Reads and verified Git commits flow directly between your MCP session and GitHub.</li>
       <li><strong>Least-privilege GitHub App:</strong> Grant access to a single private <code>agent-memory</code> repository with <code>Contents: Read &amp; Write</code> and <code>Metadata: Read-only</code>.</li>
       <li><strong>OAuth 2.1 + PKCE:</strong> Supports MCP <code>2026-07-28</code>, Client ID Metadata Documents (CIMD), and Antigravity Cloud, Desktop, CLI, and IDE clients.</li>
     </ul>
     <div class="actions">
-      <a class="btn btn-primary" href="${escapeHtml(installUrl)}" target="_blank" rel="noopener noreferrer">Install Gizzi GitHub App</a>
-      <a class="btn btn-secondary" href="https://github.com/gizzi-app/gizzi" target="_blank" rel="noopener noreferrer">View source on GitHub</a>
+      <a class="btn btn-primary" href="${escapeHtml(installUrl)}" target="_blank" rel="noopener noreferrer">Install Lasting Trace GitHub App</a>
+      <a class="btn btn-secondary" href="https://github.com/lasting-trace/lasting-trace" target="_blank" rel="noopener noreferrer">View source on GitHub</a>
     </div>`;
 
   return renderShell({
-    title: "Gizzi — Git-Backed Agent Memory",
+    title: "Lasting Trace — Git-Backed Agent Memory",
     subtitle: "MemFS v2 over MCP",
     bodyHtml,
     siteOrigin: options.siteOrigin,
@@ -380,9 +380,9 @@ export function renderLandingPage(options: StaticPageOptions): string {
 export function renderPrivacyPage(options: StaticPageOptions): string {
   const bodyHtml = `
     <h1>Privacy Policy</h1>
-    <p>Effective date: December 2026. This policy applies to <code>${escapeHtml(options.siteOrigin)}</code> and the Gizzi MCP service at <code>${escapeHtml(options.mcpOrigin)}</code>.</p>
+    <p>Effective date: December 2026. This policy applies to <code>${escapeHtml(options.siteOrigin)}</code> and the Lasting Trace MCP service at <code>${escapeHtml(options.mcpOrigin)}</code>.</p>
     <h2>1. Zero server-side memory storage</h2>
-    <p>Gizzi does not store, index, or train on your memory files, notes, or skills. Every memory read and commit is executed on demand against the single GitHub repository you select during sign-in.</p>
+    <p>Lasting Trace does not store, index, or train on your memory files, notes, or skills. Every memory read and commit is executed on demand against the single GitHub repository you select during sign-in.</p>
     <h2>2. Data temporarily stored to operate OAuth</h2>
     <ul>
       <li><strong>Encrypted GitHub credentials:</strong> Your GitHub App user-to-server access and refresh tokens are encrypted at rest with AES-256-GCM in Cloudflare KV and bound to your GitHub user ID and selected repository.</li>
@@ -390,14 +390,14 @@ export function renderPrivacyPage(options: StaticPageOptions): string {
       <li><strong>Operational metadata:</strong> Standard Cloudflare edge request metadata (status codes, latency, rate-limit counters) is processed to protect service reliability.</li>
     </ul>
     <h2>3. GitHub App permissions</h2>
-    <p>Gizzi requests only <code>Contents: Read &amp; Write</code> and <code>Metadata: Read-only</code> on the repository you explicitly authorize. Gizzi never requests GitHub Actions <code>Workflows</code> permissions and refuses to modify <code>.github/workflows/**</code>.</p>
+    <p>Lasting Trace requests only <code>Contents: Read &amp; Write</code> and <code>Metadata: Read-only</code> on the repository you explicitly authorize. Lasting Trace never requests GitHub Actions <code>Workflows</code> permissions and refuses to modify <code>.github/workflows/**</code>.</p>
     <h2>4. Revocation and deletion</h2>
-    <p>You can revoke Gizzi at any time by removing the Gizzi GitHub App installation or revoking OAuth authorization in your GitHub account settings. Revoked GitHub tokens invalidate associated MCP grants on the next refresh.</p>
+    <p>You can revoke Lasting Trace at any time by removing the Lasting Trace GitHub App installation or revoking OAuth authorization in your GitHub account settings. Revoked GitHub tokens invalidate associated MCP grants on the next refresh.</p>
     <h2>5. Contact</h2>
-    <p>Privacy questions or deletion requests: <a href="mailto:hello@gizzi.app">hello@gizzi.app</a>.</p>`;
+    <p>Privacy questions or deletion requests: <a href="mailto:hello@lastingtrace.dev">hello@lastingtrace.dev</a>.</p>`;
 
   return renderShell({
-    title: "Privacy Policy — Gizzi",
+    title: "Privacy Policy — Lasting Trace",
     subtitle: "Privacy & data handling",
     bodyHtml,
     siteOrigin: options.siteOrigin,
@@ -409,18 +409,18 @@ export function renderTermsPage(options: StaticPageOptions): string {
     <h1>Terms of Service</h1>
     <p>Effective date: December 2026. By connecting a client to <code>${escapeHtml(options.mcpOrigin)}</code> or using <code>${escapeHtml(options.siteOrigin)}</code>, you agree to these terms.</p>
     <h2>1. Open-source software and hosted service</h2>
-    <p>The Gizzi codebase is licensed under the Apache License, Version 2.0. The hosted Cloudflare Worker at <code>${escapeHtml(options.mcpOrigin)}</code> is provided as a convenience bridge between MCP clients and your GitHub repository.</p>
+    <p>The Lasting Trace codebase is licensed under the Apache License, Version 2.0. The hosted Cloudflare Worker at <code>${escapeHtml(options.mcpOrigin)}</code> is provided as a convenience bridge between MCP clients and your GitHub repository.</p>
     <h2>2. Your repository and content</h2>
     <p>You retain full ownership and responsibility for all content stored in your GitHub repository. You must only connect repositories you are authorized to access and comply with GitHub's Terms of Service.</p>
     <h2>3. Acceptable use</h2>
-    <p>You agree not to abuse rate limits, probe or interfere with the service, store malware, or use Gizzi to violate applicable law.</p>
+    <p>You agree not to abuse rate limits, probe or interfere with the service, store malware, or use Lasting Trace to violate applicable law.</p>
     <h2>4. No warranty and limitation of liability</h2>
-    <p>The service is provided &ldquo;AS IS&rdquo; without warranties of any kind. To the maximum extent permitted by law, Gizzi maintainers are not liable for indirect, incidental, or consequential damages, or for data loss in external repositories.</p>
+    <p>The service is provided &ldquo;AS IS&rdquo; without warranties of any kind. To the maximum extent permitted by law, Lasting Trace maintainers are not liable for indirect, incidental, or consequential damages, or for data loss in external repositories.</p>
     <h2>5. Contact</h2>
-    <p>Questions: <a href="mailto:hello@gizzi.app">hello@gizzi.app</a>.</p>`;
+    <p>Questions: <a href="mailto:hello@lastingtrace.dev">hello@lastingtrace.dev</a>.</p>`;
 
   return renderShell({
-    title: "Terms of Service — Gizzi",
+    title: "Terms of Service — Lasting Trace",
     subtitle: "Terms of service",
     bodyHtml,
     siteOrigin: options.siteOrigin,
@@ -477,7 +477,7 @@ export function renderConsentPage(options: RenderConsentPageOptions): string {
   const bodyHtml = `
     <h1>Authorize ${safeName}</h1>
     <p>${clientVerificationHtml}</p>
-    <p><strong>${safeName}</strong> is requesting access to your Gizzi Git-backed memory service. On the next step, you will sign in with GitHub and choose which single memory repository to connect.</p>
+    <p><strong>${safeName}</strong> is requesting access to your Lasting Trace Git-backed memory service. On the next step, you will sign in with GitHub and choose which single memory repository to connect.</p>
     <dl class="meta-grid">
       <dt>Redirect host</dt>
       <dd><code>${safeRedirectHost}</code></dd>
@@ -499,7 +499,7 @@ export function renderConsentPage(options: RenderConsentPageOptions): string {
     </form>`;
 
   return renderShell({
-    title: `Authorize ${details.clientName} — Gizzi`,
+    title: `Authorize ${details.clientName} — Lasting Trace`,
     subtitle: "OAuth 2.1 authorization",
     bodyHtml,
     siteOrigin: options.siteOrigin,
@@ -534,13 +534,13 @@ export function renderRepoPickerPage(
     const readOnlyNote =
       options.readOnlyRepoCount > 0
         ? `<div class="callout callout-warn">
-            Found ${options.readOnlyRepoCount} repository installation${options.readOnlyRepoCount === 1 ? "" : "s"}, but none grant read/write <code>Contents</code> access to Gizzi. Update the Gizzi GitHub App permissions and refresh below.
+            Found ${options.readOnlyRepoCount} repository installation${options.readOnlyRepoCount === 1 ? "" : "s"}, but none grant read/write <code>Contents</code> access to Lasting Trace. Update the Lasting Trace GitHub App permissions and refresh below.
           </div>`
         : "";
 
     contentHtml = `
       <h1>Connect your memory repository</h1>
-      <p>Signed in as <strong>@${safeLogin}</strong>. No writable repository is currently connected to the Gizzi GitHub App.</p>
+      <p>Signed in as <strong>@${safeLogin}</strong>. No writable repository is currently connected to the Lasting Trace GitHub App.</p>
       ${readOnlyNote}
       ${errorBannerHtml}
       <ol>
@@ -549,8 +549,8 @@ export function renderRepoPickerPage(
           <br><a href="${escapeHtml(createRepoUrl)}" target="_blank" rel="noopener noreferrer">Create private <code>agent-memory</code> on GitHub &rarr;</a>
         </li>
         <li>
-          <strong>Install the Gizzi GitHub App</strong> and choose <em>Only select repositories</em> &rarr; select your memory repository:
-          <br><a href="${escapeHtml(installAppUrl)}" target="_blank" rel="noopener noreferrer">Install Gizzi GitHub App on GitHub &rarr;</a>
+          <strong>Install the Lasting Trace GitHub App</strong> and choose <em>Only select repositories</em> &rarr; select your memory repository:
+          <br><a href="${escapeHtml(installAppUrl)}" target="_blank" rel="noopener noreferrer">Install Lasting Trace GitHub App on GitHub &rarr;</a>
         </li>
       </ol>
       <form method="post" action="/select-repo">
@@ -584,7 +584,7 @@ export function renderRepoPickerPage(
       .join("\n");
 
     const truncatedNote = options.truncated
-      ? `<div class="callout callout-info">Only the first batch of accessible repositories is displayed. Restrict the Gizzi GitHub App installation to your single memory repository for best security.</div>`
+      ? `<div class="callout callout-info">Only the first batch of accessible repositories is displayed. Restrict the Lasting Trace GitHub App installation to your single memory repository for best security.</div>`
       : "";
 
     contentHtml = `
@@ -604,12 +604,12 @@ export function renderRepoPickerPage(
         </div>
       </form>
       <p style="margin-top: 1.25rem; font-size: 0.9rem;">
-        Don&apos;t see your repository? <a href="${escapeHtml(installAppUrl)}" target="_blank" rel="noopener noreferrer">Configure Gizzi GitHub App installations &rarr;</a> then click <strong>Refresh list</strong>.
+        Don&apos;t see your repository? <a href="${escapeHtml(installAppUrl)}" target="_blank" rel="noopener noreferrer">Configure Lasting Trace GitHub App installations &rarr;</a> then click <strong>Refresh list</strong>.
       </p>`;
   }
 
   return renderShell({
-    title: "Select Memory Repository — Gizzi",
+    title: "Select Memory Repository — Lasting Trace",
     subtitle: "Repository selection",
     bodyHtml: contentHtml,
     siteOrigin: options.siteOrigin,
@@ -630,7 +630,7 @@ export function renderErrorPage(params: {
     <p>Close this tab and restart authorization from your MCP client.</p>`;
 
   return renderShell({
-    title: `${params.title} — Gizzi`,
+    title: `${params.title} — Lasting Trace`,
     subtitle: "Authorization error",
     bodyHtml,
     siteOrigin: params.siteOrigin,

@@ -1,4 +1,4 @@
-import { MEMFS_LAYOUT_VERSION } from "@gizzi/memfs";
+import { MEMFS_LAYOUT_VERSION } from "@lasting-trace/memfs";
 
 export {
   base64ToBytes,
@@ -22,17 +22,17 @@ export {
   DEFAULT_GITHUB_ORIGIN,
   DEFAULT_MCP_ORIGIN,
   DEFAULT_SITE_ORIGIN,
-  GIZZI_OAUTH_SCOPES,
-  GIZZI_REQUIRED_SCOPES,
-  GIZZI_SCOPE_OFFLINE,
-  GIZZI_SCOPE_READ,
-  GIZZI_SCOPE_WRITE,
-  type GizziOAuthScope,
   type KVNamespaceLike,
   type KVNamespaceListKey,
   type KVNamespaceListOptions,
   type KVNamespaceListResult,
   type KVNamespacePutOptions,
+  LASTING_TRACE_OAUTH_SCOPES,
+  LASTING_TRACE_REQUIRED_SCOPES,
+  LASTING_TRACE_SCOPE_OFFLINE,
+  LASTING_TRACE_SCOPE_READ,
+  LASTING_TRACE_SCOPE_WRITE,
+  type LastingTraceOAuthScope,
   type OAuthGrantProps,
   type RateLimitLike,
   type RateLimitOutcome,
@@ -122,7 +122,7 @@ export {
   type CreateWorkerAppOptions,
   createWorkerApp,
   default as workerApp,
-  type GizziWorkerApp,
+  type LastingTraceWorkerApp,
   type McpApiHandler,
   PURGE_CURSOR_KV_KEY,
 } from "./worker.ts";

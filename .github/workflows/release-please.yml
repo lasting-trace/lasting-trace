@@ -13,7 +13,7 @@ concurrency:
 jobs:
   release-please:
     name: Manage release PR and GitHub release
-    if: github.repository == 'gizzi-app/gizzi'
+    if: github.repository == 'lasting-trace/lasting-trace'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:

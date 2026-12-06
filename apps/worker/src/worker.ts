@@ -5,8 +5,8 @@ import {
 import {
   DEFAULT_MCP_ORIGIN,
   DEFAULT_SITE_ORIGIN,
-  GIZZI_OAUTH_SCOPES,
-  GIZZI_REQUIRED_SCOPES,
+  LASTING_TRACE_OAUTH_SCOPES,
+  LASTING_TRACE_REQUIRED_SCOPES,
   type OAuthGrantProps,
   resolveOrigin,
   type WorkerEnv,
@@ -28,7 +28,7 @@ const REFRESH_TOKEN_TTL_SECONDS = 30 * 24 * 60 * 60; // 30 days
 const REFRESH_TOKEN_IDLE_TTL_SECONDS = 30 * 24 * 60 * 60; // 30 days sliding while active
 const CLIENT_REGISTRATION_TTL_SECONDS = 90 * 24 * 60 * 60; // 90 days
 
-export const PURGE_CURSOR_KV_KEY = "gizzi:purge_cursor:v1" as const;
+export const PURGE_CURSOR_KV_KEY = "lasting-trace:purge_cursor:v1" as const;
 const PURGE_CURSOR_TTL_SECONDS = 7 * 24 * 60 * 60; // 7-day safety TTL
 const MAX_PURGE_BATCHES_PER_RUN = 5;
 
@@ -85,8 +85,8 @@ function buildOAuthProvider(
     authorizeEndpoint: `${mcpOrigin}/authorize`,
     tokenEndpoint: `${mcpOrigin}/oauth/token`,
     clientRegistrationEndpoint: `${mcpOrigin}/oauth/register`,
-    scopesSupported: [...GIZZI_OAUTH_SCOPES],
-    requiredScopes: [...GIZZI_REQUIRED_SCOPES],
+    scopesSupported: [...LASTING_TRACE_OAUTH_SCOPES],
+    requiredScopes: [...LASTING_TRACE_REQUIRED_SCOPES],
     accessTokenTTL: ACCESS_TOKEN_TTL_SECONDS,
     refreshTokenTTL: REFRESH_TOKEN_TTL_SECONDS,
     refreshTokenIdleTTL: REFRESH_TOKEN_IDLE_TTL_SECONDS,
@@ -99,12 +99,12 @@ function buildOAuthProvider(
       resource: `${mcpOrigin}/mcp`,
       authorization_servers: [mcpOrigin],
       bearer_methods_supported: ["header"],
-      resource_name: "Gizzi Memory MCP",
+      resource_name: "Lasting Trace MCP",
     },
   });
 }
 
-export interface GizziWorkerApp {
+export interface LastingTraceWorkerApp {
   fetch(
     request: Request,
     env: WorkerEnv,
@@ -118,12 +118,12 @@ export interface GizziWorkerApp {
 }
 
 /**
- * Create the Cloudflare Worker entrypoint routing `gizzi.app` static pages
- * strictly separately from `mcp.gizzi.app` OAuth 2.1 + MCP endpoints.
+ * Create the Cloudflare Worker entrypoint routing `lastingtrace.dev` static pages
+ * strictly separately from `mcp.lastingtrace.dev` OAuth 2.1 + MCP endpoints.
  */
 export function createWorkerApp(
   options: CreateWorkerAppOptions = {},
-): GizziWorkerApp {
+): LastingTraceWorkerApp {
   const providerCache = new Map<string, OAuthProvider<WorkerEnv>>();
 
   function getProvider(mcpOrigin: string): OAuthProvider<WorkerEnv> {
@@ -145,7 +145,7 @@ export function createWorkerApp(
       const mcpOrigin = resolveOrigin(env.MCP_ORIGIN, DEFAULT_MCP_ORIGIN);
       const siteOrigin = resolveOrigin(env.SITE_ORIGIN, DEFAULT_SITE_ORIGIN);
 
-      // Strict host isolation: gizzi.app serves only static pages and /healthz.
+      // Strict host isolation: lastingtrace.dev serves only static pages and /healthz.
       if (url.origin === siteOrigin && siteOrigin !== mcpOrigin) {
         const staticResp = handleStaticOrHealthRequest(request, env);
         if (staticResp !== null) {

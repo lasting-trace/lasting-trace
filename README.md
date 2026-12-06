@@ -1,16 +1,16 @@
-# Gizzi
+# Lasting Trace
 
 Public open-source Antigravity Marketplace plugin and remote MCP service providing cross-org Letta MemFS v2 Git-backed memory and canonical skills across Antigravity Cloud, Desktop, CLI (`agy`), IDE extensions, and SSH.
 
-- Website: <https://gizzi.app>
-- Contact / Security: `hello@gizzi.app` (see [SECURITY.md](SECURITY.md))
+- Website: <https://lastingtrace.dev>
+- Contact / Security: `hello@lastingtrace.dev` (see [SECURITY.md](SECURITY.md))
 - License: [Apache-2.0](LICENSE)
 
 ## Repository structure
 
 - `.github/` — GitHub Actions workflows (`quality`, `gitleaks`, `osv-scanner`, `release-please`) and Dependabot config
 - `.moon/` — Moon v2 workspace configuration
-- `apps/` — Deployable applications (`apps/worker/` — Cloudflare Worker serving `https://mcp.gizzi.app/mcp` and `https://gizzi.app`)
+- `apps/` — Deployable applications (`apps/worker/` — Cloudflare Worker serving `https://mcp.lastingtrace.dev/mcp` and `https://lastingtrace.dev`)
 - `packages/` — Shared libraries (`packages/memfs/` — pure TypeScript Letta MemFS v2 engine)
 - `plugin/` — Clean Antigravity Marketplace plugin bundle (zero backend or build files)
 - `private/` — Gitignored local-only directory for sensitive outputs, audit evidence, and derived credentials (created locally on demand)
@@ -63,5 +63,5 @@ Never commit credentials. Copy `.env.example` to `.env` (gitignored) for local r
 
 Repository Actions secrets (project-scoped):
 
-- `RELEASE_PLEASE` — Fine-grained PAT scoped strictly to `gizzi-app/gizzi` (`Contents: RW`, `Issues: RW`, `Pull requests: RW`, `Metadata: RO`)
+- `RELEASE_PLEASE` — Fine-grained PAT scoped strictly to `lasting-trace/lasting-trace` (`Contents: RW`, `Issues: RW`, `Pull requests: RW`, `Metadata: RO`)
 - `GIT_SIGNING_KEY` — Dedicated SSH private signing key for re-signing `release-please` PR commits

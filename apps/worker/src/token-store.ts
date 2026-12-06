@@ -62,7 +62,7 @@ function assertValidRecordId(recordId: string): void {
 }
 
 function buildTokenAad(recordId: string, owner: TokenOwnerContext): string {
-  return `gizzi:github-token:v1:${recordId}:${owner.githubUserId}:${owner.repoFullName}`;
+  return `lasting-trace:github-token:v1:${recordId}:${owner.githubUserId}:${owner.repoFullName}`;
 }
 
 function isValidTokenBundle(value: unknown): value is GitHubTokenBundle {
@@ -151,13 +151,13 @@ export class EncryptedTokenStore {
     } catch {
       throw new GitHubAuthExpiredError(
         "CORRUPT_TOKEN",
-        "Stored GitHub authorization could not be decrypted; please reconnect Gizzi.",
+        "Stored GitHub authorization could not be decrypted; please reconnect Lasting Trace.",
       );
     }
     if (!isValidTokenBundle(parsed)) {
       throw new GitHubAuthExpiredError(
         "CORRUPT_TOKEN",
-        "Stored GitHub authorization payload is malformed; please reconnect Gizzi.",
+        "Stored GitHub authorization payload is malformed; please reconnect Lasting Trace.",
       );
     }
     return parsed;
@@ -244,7 +244,7 @@ export class EncryptedTokenStore {
     if (envelope === null) {
       throw new GitHubAuthExpiredError(
         "MISSING_TOKEN",
-        "GitHub authorization not found; please reconnect Gizzi.",
+        "GitHub authorization not found; please reconnect Lasting Trace.",
       );
     }
 
@@ -271,7 +271,7 @@ export class EncryptedTokenStore {
       }
       throw new GitHubAuthExpiredError(
         "REFRESH_EXPIRED",
-        "GitHub session expired; please re-authorize Gizzi.",
+        "GitHub session expired; please re-authorize Lasting Trace.",
       );
     }
 
@@ -290,7 +290,7 @@ export class EncryptedTokenStore {
         }
         throw new GitHubAuthExpiredError(
           "REFRESH_REJECTED",
-          "GitHub rejected the refresh token; please re-authorize Gizzi.",
+          "GitHub rejected the refresh token; please re-authorize Lasting Trace.",
         );
       }
       throw err;

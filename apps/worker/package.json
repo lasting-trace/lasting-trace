@@ -1,11 +1,11 @@
 {
-  "name": "@gizzi/worker",
+  "name": "@lasting-trace/worker",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "dependencies": {
     "@cloudflare/workers-oauth-provider": "1.3.0",
-    "@gizzi/memfs": "workspace:*"
+    "@lasting-trace/memfs": "workspace:*"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

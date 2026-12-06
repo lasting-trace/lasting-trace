@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" fill="none" role="img" aria-label="Lasting Trace logo">
+  <rect x="24" y="24" width="208" height="208" rx="48" fill="#0F172A" stroke="#334155" stroke-width="2" />
+  <path d="M72 95L128 67L184 95L128 123L72 95Z" fill="#38BDF8" />
+  <path d="M72 125L128 153L184 125" stroke="#94A3B8" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M72 155L128 183L184 155" stroke="#E2E8F0" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

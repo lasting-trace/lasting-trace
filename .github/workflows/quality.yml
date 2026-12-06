@@ -42,3 +42,10 @@ jobs:
 
       - name: Build workspaces (Moon)
         run: bun run build
+
+      - name: Validate and package Antigravity plugin bundle
+        run: |
+          set -euo pipefail
+          bun run plugin:package
+          unzip -t dist/lasting-trace-plugin.zip
+          (cd dist && sha256sum -c lasting-trace-plugin.zip.sha256)

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "lasting-trace",
+  "displayName": "Lasting Trace",
+  "version": "0.1.0",
+  "description": "Persistent Letta MemFS v2 memory and canonical skills stored in your own private GitHub repository over zero-storage remote MCP.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Boot my Lasting Trace memory and summarize my active context",
+    "Audit my memory repository health with doctor and report any issues",
+    "Initialize a MemFS v2 layout in my connected memory repository"
+  ],
+  "author": {
+    "name": "Luis Arias",
+    "email": "hello@lastingtrace.dev",
+    "url": "https://lastingtrace.dev"
+  },
+  "homepage": "https://lastingtrace.dev",
+  "repository": "https://github.com/lasting-trace/lasting-trace",
+  "license": "Apache-2.0",
+  "keywords": ["memory", "memfs", "github", "mcp", "skills", "knowledge-base"]
+}

@@ -12,7 +12,8 @@ Public open-source Antigravity Marketplace plugin and remote MCP service providi
 - `.moon/` — Moon v2 workspace configuration
 - `apps/` — Deployable applications (`apps/worker/` — Cloudflare Worker serving `https://mcp.lastingtrace.dev/mcp` and `https://lastingtrace.dev`)
 - `packages/` — Shared libraries (`packages/memfs/` — pure TypeScript Letta MemFS v2 engine)
-- `plugin/` — Clean Antigravity Marketplace plugin bundle (zero backend or build files)
+- `plugin/` — Clean Antigravity Marketplace plugin bundle (zero backend, build, or test files)
+- `scripts/` — Zero-dependency strict plugin validator, contract tests, and deterministic ZIP packager
 - `private/` — Gitignored local-only directory for sensitive outputs, audit evidence, and derived credentials (created locally on demand)
 
 ## Prerequisites
@@ -29,14 +30,31 @@ Install locked dependencies:
 bun install --frozen-lockfile
 ```
 
-Run quality checks across all workspaces:
+Run quality checks across all workspaces and validate/package the Antigravity plugin bundle:
 
 ```bash
 bun run lint
 bun run typecheck
 bun run test
 bun run build
+bun run plugin:package
 bun run cve:check
+```
+
+To validate or install the plugin locally with the Antigravity CLI (`agy`):
+
+```bash
+agy plugin validate --strict ./plugin
+agy plugin install ./plugin
+```
+
+Or from a GitHub Release archive (`lasting-trace-plugin.zip`):
+
+```bash
+sha256sum -c lasting-trace-plugin.zip.sha256
+unzip lasting-trace-plugin.zip
+agy plugin validate --strict ./lasting-trace
+agy plugin install ./lasting-trace
 ```
 
 ## Security hooks
@@ -52,10 +70,10 @@ pre-commit run cve-lite --all-files --hook-stage pre-push
 ## CI & supply-chain controls
 
 - **7-day dependency cooldown & grouped PRs:** Enforced in Bun (`[install] minimumReleaseAge = 604800` in `bunfig.toml`) and Dependabot (`cooldown: default-days: 7`, grouped `minor`/`patch` version updates per ecosystem with ungrouped major bumps, and auto-merge disabled in `.github/dependabot.yml` across `bun`, `github-actions`, and `pre-commit`).
-- **Quality CI (`.github/workflows/quality.yml`):** Runs locked Bun install, Biome lint/format check, Moon `typecheck`, `test`, and `build`.
+- **Quality CI (`.github/workflows/quality.yml`):** Runs locked Bun install, Biome lint/format check, Moon `typecheck`, `test`, `build`, strict plugin validation, deterministic `lasting-trace-plugin.zip` packaging, and archive/checksum verification.
 - **Gitleaks CI (`.github/workflows/gitleaks.yml`):** Scans full repository history using the SHA-256-verified open-source Gitleaks CLI binary (`v8.30.1`).
 - **OSV-Scanner CI (`.github/workflows/osv-scanner.yml`):** Runs a weekly/default-branch inventory scan uploaded as SARIF to GitHub Code Scanning plus a blocking PR differential scan (`fail-on-vuln: true`).
-- **Signed commits & releases:** `main` requires verified signed commits and passing status checks. Releases are managed by `release-please` (`0.0.0` unreleased baseline + `initial-version: "0.1.0"`, `versioning: "default"`, `bump-minor-pre-major: true`, `always-update: true`) with serialized concurrency, a stale-head guard, and SSH re-signing of release PR commits. Merging a release PR is always a manual maintainer decision.
+- **Signed commits & releases:** `main` requires verified signed commits and passing status checks. Releases are managed by `release-please` (`0.0.0` unreleased baseline + `initial-version: "0.1.0"`, `versioning: "default"`, `bump-minor-pre-major: true`, `always-update: true`) with serialized concurrency, a stale-head guard, SSH re-signing of release PR commits, and automated attachment of `lasting-trace-plugin.zip` + `lasting-trace-plugin.zip.sha256` from the exact release tag. Merging a release PR is always a manual maintainer decision.
 
 ## Secrets & environment placeholders
 

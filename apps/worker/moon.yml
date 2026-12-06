@@ -14,9 +14,11 @@ fileGroups:
     - "!src/**/*.test.ts"
   tests:
     - "src/**/*.test.ts"
+    - "test-preload.ts"
   configs:
     - "package.json"
     - "tsconfig.json"
+    - "wrangler.jsonc"
     - "/tsconfig.base.json"
 
 tasks:

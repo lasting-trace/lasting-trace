@@ -1,0 +1,50 @@
+{
+  "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
+  "name": "gizzi-mcp-worker",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-11-24",
+  // Required by @cloudflare/workers-oauth-provider for SSRF-safe CIMD discovery
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "observability": {
+    "enabled": true
+  },
+  // Provision KV via `wrangler kv namespace create OAUTH_KV` and bind its ID here
+  "kv_namespaces": [
+    {
+      "binding": "OAUTH_KV",
+      "id": "REPLACE_WITH_OAUTH_KV_NAMESPACE_ID"
+    }
+  ],
+  // Free-tier safe rate limiting (zero KV writes per MCP request)
+  "ratelimits": [
+    {
+      "name": "MCP_RATE_LIMITER",
+      "namespace_id": "1001",
+      "simple": {
+        "limit": 60,
+        "period": 60
+      }
+    }
+  ],
+  // Daily KV sweep for expired/orphaned OAuth grants and tokens
+  "triggers": {
+    "crons": ["0 4 * * *"]
+  },
+  // Non-secret runtime configuration. Secrets MUST be provisioned via `wrangler secret put`:
+  // GITHUB_APP_CLIENT_ID, GITHUB_APP_CLIENT_SECRET, TOKEN_ENCRYPTION_KEY, COOKIE_ENCRYPTION_KEY
+  "vars": {
+    "GITHUB_APP_SLUG": "gizzi-memory",
+    "MCP_ORIGIN": "https://mcp.gizzi.app",
+    "SITE_ORIGIN": "https://gizzi.app"
+  },
+  "routes": [
+    {
+      "pattern": "mcp.gizzi.app",
+      "custom_domain": true
+    },
+    {
+      "pattern": "gizzi.app",
+      "custom_domain": true
+    }
+  ]
+}

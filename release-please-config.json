@@ -18,6 +18,11 @@
           "type": "json",
           "path": "apps/worker/package.json",
           "jsonpath": "$.version"
+        },
+        {
+          "type": "json",
+          "path": "plugin/plugin.json",
+          "jsonpath": "$.version"
         }
       ]
     }

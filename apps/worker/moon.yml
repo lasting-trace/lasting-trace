@@ -40,6 +40,8 @@ tasks:
       - "@group(sources)"
       - "@group(tests)"
       - "@group(configs)"
+      - "/plugin/plugin.json"
+      - "/plugin/mcp_config.json"
     toolchain: "system"
 
   build:

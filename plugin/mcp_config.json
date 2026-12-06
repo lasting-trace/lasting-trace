@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "memory": {
+      "serverUrl": "https://mcp.lastingtrace.dev/mcp",
+      "tools": {
+        "boot": {
+          "eager": true
+        },
+        "read": {
+          "eager": true
+        },
+        "commit": {
+          "eager": true
+        }
+      }
+    }
+  }
+}

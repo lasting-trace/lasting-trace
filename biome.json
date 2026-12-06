@@ -7,7 +7,14 @@
   },
   "files": {
     "ignoreUnknown": false,
-    "includes": ["**", "!bun.lock", "!CHANGELOG.md"]
+    "includes": [
+      "**",
+      "!bun.lock",
+      "!CHANGELOG.md",
+      "!plugin/skills/**/*.md",
+      "!plugin/agents/**/*.md",
+      "!plugin/rules/**/*.md"
+    ]
   },
   "formatter": {
     "enabled": true,

@@ -14,8 +14,8 @@ import {
   type WorkerEnv,
 } from "./index.ts";
 
-const MCP_ORIGIN = "https://mcp.gizzi.app";
-const SITE_ORIGIN = "https://gizzi.app";
+const MCP_ORIGIN = "https://mcp.lastingtrace.dev";
+const SITE_ORIGIN = "https://lastingtrace.dev";
 const GITHUB_API_ORIGIN = "https://api.github.test";
 const GITHUB_ORIGIN = "https://github.test";
 
@@ -251,7 +251,7 @@ function createTestEnv(kv: TestKv): WorkerEnv {
     OAUTH_KV: kv,
     GITHUB_APP_CLIENT_ID: "Iv1.testclientid",
     GITHUB_APP_CLIENT_SECRET: "test-github-app-secret",
-    GITHUB_APP_SLUG: "gizzi-memory",
+    GITHUB_APP_SLUG: "lasting-trace",
     TOKEN_ENCRYPTION_KEY: bytesToBase64(new Uint8Array(32).fill(0x2a)),
     COOKIE_ENCRYPTION_KEY: bytesToBase64(new Uint8Array(32).fill(0x5b)),
     MCP_ORIGIN,
@@ -306,7 +306,7 @@ async function registerDcrClient(
 }
 
 describe("Worker Layer 2 — OAuth 2.1, Host Isolation, Consent & Repo Picker", () => {
-  it("serves RFC 9728 / RFC 8414 discovery, 401 challenge, and enforces strict gizzi.app host isolation", async () => {
+  it("serves RFC 9728 / RFC 8414 discovery, 401 challenge, and enforces strict lastingtrace.dev host isolation", async () => {
     const kv = new TestKv();
     const env = createTestEnv(kv);
     const app = createWorkerApp();
@@ -359,7 +359,7 @@ describe("Worker Layer 2 — OAuth 2.1, Host Isolation, Consent & Repo Picker", 
     );
     expect(wwwAuth).toContain('scope="memory:read memory:write"');
 
-    // gizzi.app serves static pages and /healthz with strict security headers
+    // lastingtrace.dev serves static pages and /healthz with strict security headers
     for (const path of ["/", "/privacy", "/terms"]) {
       const pageRes = await app.fetch(
         new Request(`${SITE_ORIGIN}${path}`),
@@ -372,7 +372,7 @@ describe("Worker Layer 2 — OAuth 2.1, Host Isolation, Consent & Repo Picker", 
         "frame-ancestors 'none'",
       );
       expect(pageRes.headers.get("X-Content-Type-Options")).toBe("nosniff");
-      expect(await pageRes.text()).toContain("Gizzi");
+      expect(await pageRes.text()).toContain("Lasting Trace");
     }
 
     const healthRes = await app.fetch(
@@ -383,11 +383,11 @@ describe("Worker Layer 2 — OAuth 2.1, Host Isolation, Consent & Repo Picker", 
     expect(healthRes.status).toBe(200);
     expect(await healthRes.json()).toEqual({
       status: "ok",
-      service: "gizzi-mcp-worker",
+      service: "lasting-trace-mcp-worker",
       version: "0.1.0",
     });
 
-    // Strict host isolation: OAuth & MCP endpoints MUST 404 on gizzi.app
+    // Strict host isolation: OAuth & MCP endpoints MUST 404 on lastingtrace.dev
     for (const blocked of [
       `${SITE_ORIGIN}/authorize`,
       `${SITE_ORIGIN}/oauth/token`,
@@ -1005,11 +1005,11 @@ describe("Worker Layer 2 — OAuth 2.1, Host Isolation, Consent & Repo Picker", 
     jar.ingest(cbRes);
     const emptyHtml = await cbRes.text();
     expect(emptyHtml).toContain("Create private");
-    expect(emptyHtml).toContain("Install Gizzi GitHub App");
+    expect(emptyHtml).toContain("Install Lasting Trace GitHub App");
     expect(emptyHtml).toContain("none grant read/write");
     const pickerHandle = extractHiddenInput(emptyHtml, "handle");
 
-    // Simulate user creating private agent-memory and installing Gizzi GitHub App
+    // Simulate user creating private agent-memory and installing Lasting Trace GitHub App
     behavior.repos = [
       {
         id: 302,
@@ -2059,12 +2059,12 @@ describe("Worker Layer 2 — OAuth 2.1, Host Isolation, Consent & Repo Picker", 
 
     // First scheduled invocation checks 250 grants (5 batches x 50), saves cursor, orphan still present
     await app.scheduled({} as ScheduledController, env, createExecCtx());
-    expect(kv.data.has("gizzi:purge_cursor:v1")).toBe(true);
+    expect(kv.data.has("lasting-trace:purge_cursor:v1")).toBe(true);
     expect(kv.data.has("token:u1:missing-grant:orphan1")).toBe(true);
 
     // Second scheduled invocation resumes from persisted cursor, finishes grants + purges orphan, clears cursor
     await app.scheduled({} as ScheduledController, env, createExecCtx());
     expect(kv.data.has("token:u1:missing-grant:orphan1")).toBe(false);
-    expect(kv.data.has("gizzi:purge_cursor:v1")).toBe(false);
+    expect(kv.data.has("lasting-trace:purge_cursor:v1")).toBe(false);
   });
 });

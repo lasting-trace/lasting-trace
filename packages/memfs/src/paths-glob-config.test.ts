@@ -23,8 +23,8 @@ import {
 describe("paths", () => {
   it("normalizes valid POSIX paths and rejects traversal, absolute, backslash, or control paths", () => {
     expect(normalizeRelPath("MEMORY.md")).toBe("MEMORY.md");
-    expect(normalizeRelPath("projects/gizzi/notes.md")).toBe(
-      "projects/gizzi/notes.md",
+    expect(normalizeRelPath("projects/lasting-trace/notes.md")).toBe(
+      "projects/lasting-trace/notes.md",
     );
     expect(normalizeRelPath("skills/git/SKILL.md")).toBe("skills/git/SKILL.md");
 
@@ -57,7 +57,7 @@ describe("paths", () => {
     expect(isIgnoredMemoryPath("skills/memfs/SKILL.md")).toBe(true);
     expect(isIgnoredMemoryPath(".github/workflows/ci.yml")).toBe(true);
     expect(isMemoryFilePath("skills/memfs/SKILL.md")).toBe(false);
-    expect(isMemoryFilePath("projects/gizzi.md")).toBe(true);
+    expect(isMemoryFilePath("projects/lasting-trace.md")).toBe(true);
     expect(isMemoryFilePath("README.markdown")).toBe(false);
 
     expect(isForbiddenWritePath(".git/config")).toBe(true);

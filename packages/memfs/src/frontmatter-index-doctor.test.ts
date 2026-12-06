@@ -106,8 +106,8 @@ describe("markdown link extraction and MEMORY.md auto-indexing", () => {
   it("synchronizes root and subdirectory MEMORY.md signposts while excluding skills/ and root files", () => {
     const base = {
       ...buildInitScaffold(),
-      "projects/gizzi.md":
-        "---\nname: gizzi\ndescription: Gizzi MCP memory plugin architecture.\n---\n\nDetails.\n",
+      "projects/lasting-trace.md":
+        "---\nname: lasting-trace\ndescription: Lasting Trace MCP memory plugin architecture.\n---\n\nDetails.\n",
       "projects/sub/MEMORY.md":
         "Nested project notes.\n\n<!-- MEMFS_INDEX_START -->\n<!-- MEMFS_INDEX_END -->\n",
       "projects/sub/detail.md":
@@ -129,7 +129,7 @@ describe("markdown link extraction and MEMORY.md auto-indexing", () => {
 
     const projIndex = nextTree["projects/MEMORY.md"] ?? "";
     expect(projIndex).toContain(
-      "- [`gizzi`](projects/gizzi.md) — Gizzi MCP memory plugin architecture.",
+      "- [`lasting-trace`](projects/lasting-trace.md) — Lasting Trace MCP memory plugin architecture.",
     );
     expect(projIndex).toContain(
       "- [`sub/`](projects/sub/MEMORY.md) — Nested project notes.",
@@ -172,7 +172,7 @@ describe("runDoctor auditing", () => {
       "orphan/note.md":
         "---\nname: orphan\ndescription: Missing subdir index.\n---\n\nBody.\n",
       "decisions/MEMORY.md":
-        "ADRs.\n\n- [Broken](decisions/missing.md)\n- [OK](https://gizzi.app)\n",
+        "ADRs.\n\n- [Broken](decisions/missing.md)\n- [OK](https://lastingtrace.dev)\n",
       // skills/** is exempt from depth, frontmatter, and char limits
       "skills/deep/a/b/c/huge.md": "x".repeat(500),
     };

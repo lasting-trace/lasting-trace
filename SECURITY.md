@@ -2,12 +2,12 @@
 
 ## Reporting a Vulnerability
 
-Please **do not** open public GitHub issues for suspected security vulnerabilities in `gizzi-app/gizzi`.
+Please **do not** open public GitHub issues for suspected security vulnerabilities in `lasting-trace/lasting-trace`.
 
 Report vulnerabilities privately through one of these channels:
 
-1. **GitHub Private Vulnerability Reporting** on [`gizzi-app/gizzi`](https://github.com/gizzi-app/gizzi/security/advisories/new) (preferred).
-2. **Email:** `hello@gizzi.app` with reproduction steps, affected component (`packages/memfs`, `apps/worker`, or `plugin`), and impact assessment.
+1. **GitHub Private Vulnerability Reporting** on [`lasting-trace/lasting-trace`](https://github.com/lasting-trace/lasting-trace/security/advisories/new) (preferred).
+2. **Email:** `hello@lastingtrace.dev` with reproduction steps, affected component (`packages/memfs`, `apps/worker`, or `plugin`), and impact assessment.
 
 ## Scope & Dependency Hygiene
 

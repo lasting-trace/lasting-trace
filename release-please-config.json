@@ -6,7 +6,7 @@
   "packages": {
     ".": {
       "release-type": "node",
-      "package-name": "gizzi",
+      "package-name": "lasting-trace",
       "extra-files": [
         {
           "type": "json",

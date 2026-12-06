@@ -1,29 +1,30 @@
 import type { OAuthHelpers } from "@cloudflare/workers-oauth-provider";
 
-export const WORKER_SERVICE_NAME = "gizzi-mcp-worker" as const;
+export const WORKER_SERVICE_NAME = "lasting-trace-mcp-worker" as const;
 export const WORKER_VERSION = "0.1.0" as const;
 
-export const DEFAULT_MCP_ORIGIN = "https://mcp.gizzi.app" as const;
-export const DEFAULT_SITE_ORIGIN = "https://gizzi.app" as const;
+export const DEFAULT_MCP_ORIGIN = "https://mcp.lastingtrace.dev" as const;
+export const DEFAULT_SITE_ORIGIN = "https://lastingtrace.dev" as const;
 export const DEFAULT_GITHUB_API_ORIGIN = "https://api.github.com" as const;
 export const DEFAULT_GITHUB_ORIGIN = "https://github.com" as const;
 
-export const GIZZI_SCOPE_READ = "memory:read" as const;
-export const GIZZI_SCOPE_WRITE = "memory:write" as const;
-export const GIZZI_SCOPE_OFFLINE = "offline_access" as const;
+export const LASTING_TRACE_SCOPE_READ = "memory:read" as const;
+export const LASTING_TRACE_SCOPE_WRITE = "memory:write" as const;
+export const LASTING_TRACE_SCOPE_OFFLINE = "offline_access" as const;
 
-export const GIZZI_OAUTH_SCOPES = [
-  GIZZI_SCOPE_READ,
-  GIZZI_SCOPE_WRITE,
-  GIZZI_SCOPE_OFFLINE,
+export const LASTING_TRACE_OAUTH_SCOPES = [
+  LASTING_TRACE_SCOPE_READ,
+  LASTING_TRACE_SCOPE_WRITE,
+  LASTING_TRACE_SCOPE_OFFLINE,
 ] as const;
 
-export const GIZZI_REQUIRED_SCOPES = [
-  GIZZI_SCOPE_READ,
-  GIZZI_SCOPE_WRITE,
+export const LASTING_TRACE_REQUIRED_SCOPES = [
+  LASTING_TRACE_SCOPE_READ,
+  LASTING_TRACE_SCOPE_WRITE,
 ] as const;
 
-export type GizziOAuthScope = (typeof GIZZI_OAUTH_SCOPES)[number];
+export type LastingTraceOAuthScope =
+  (typeof LASTING_TRACE_OAUTH_SCOPES)[number];
 
 export interface KVNamespacePutOptions {
   readonly expiration?: number;

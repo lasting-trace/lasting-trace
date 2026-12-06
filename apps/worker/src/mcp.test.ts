@@ -16,8 +16,8 @@ import {
   type WorkerEnv,
 } from "./index.ts";
 
-const MCP_ORIGIN = "https://mcp.gizzi.app";
-const SITE_ORIGIN = "https://gizzi.app";
+const MCP_ORIGIN = "https://mcp.lastingtrace.dev";
+const SITE_ORIGIN = "https://lastingtrace.dev";
 const GITHUB_API_ORIGIN = "https://api.github.test";
 const GITHUB_ORIGIN = "https://github.test";
 
@@ -465,7 +465,7 @@ function createTestEnv(kv: MemoryKv, rateLimiter?: RateLimitLike): WorkerEnv {
     ...(rateLimiter !== undefined ? { MCP_RATE_LIMITER: rateLimiter } : {}),
     GITHUB_APP_CLIENT_ID: "Iv1.testclientid",
     GITHUB_APP_CLIENT_SECRET: "test-github-app-secret",
-    GITHUB_APP_SLUG: "gizzi-memory",
+    GITHUB_APP_SLUG: "lasting-trace",
     TOKEN_ENCRYPTION_KEY: bytesToBase64(new Uint8Array(32).fill(0x2a)),
     COOKIE_ENCRYPTION_KEY: bytesToBase64(new Uint8Array(32).fill(0x5b)),
     MCP_ORIGIN,
@@ -730,7 +730,7 @@ describe("Worker Layer 3 — Streamable HTTP /mcp & all 8 MemFS v2 MCP tools", (
       };
     };
     expect(initJson.result.protocolVersion).toBe(MCP_PROTOCOL_VERSION);
-    expect(initJson.result.serverInfo.name).toBe("gizzi-memory");
+    expect(initJson.result.serverInfo.name).toBe("lasting-trace");
 
     // notifications/initialized -> 202 Accepted
     const notifRes = await rpcCall(app, env, token, {
@@ -918,17 +918,19 @@ describe("Worker Layer 3 — Streamable HTTP /mcp & all 8 MemFS v2 MCP tools", (
     const writesBeforeDry = ghServer.writeCount;
     const newProjectContent = [
       "---",
-      "name: gizzi",
+      "name: lasting-trace",
       "description: Cloudflare Worker + MemFS v2 MCP plugin.",
       "---",
       "",
-      "Gizzi syncs memory via GitHub GraphQL signed commits.",
+      "Lasting Trace syncs memory via GitHub GraphQL signed commits.",
       "",
     ].join("\n");
 
     const dryCommit = await callTool("commit", {
-      message: "docs(memory): add gizzi project notes",
-      writes: [{ path: "projects/gizzi.md", content: newProjectContent }],
+      message: "docs(memory): add lasting-trace project notes",
+      writes: [
+        { path: "projects/lasting-trace.md", content: newProjectContent },
+      ],
       dry_run: true,
     });
     expect(dryCommit.isError).toBeUndefined();
@@ -937,14 +939,16 @@ describe("Worker Layer 3 — Streamable HTTP /mcp & all 8 MemFS v2 MCP tools", (
       "projects/MEMORY.md",
     );
     expect(String(dryCommit.structuredContent?.unifiedDiff ?? "")).toContain(
-      "+Gizzi syncs memory",
+      "+Lasting Trace syncs memory",
     );
     expect(ghServer.writeCount).toBe(writesBeforeDry);
 
     // 6. commit rejects stale expectedHeadOid, forbidden .github/workflows, and unopted config edits
     const staleCommit = await callTool("commit", {
       message: "stale head test",
-      writes: [{ path: "projects/gizzi.md", content: newProjectContent }],
+      writes: [
+        { path: "projects/lasting-trace.md", content: newProjectContent },
+      ],
       expectedHeadOid: "0".repeat(40),
     });
     expect(staleCommit.isError).toBe(true);
@@ -976,15 +980,18 @@ describe("Worker Layer 3 — Streamable HTTP /mcp & all 8 MemFS v2 MCP tools", (
 
     // 7. Live commit publishes signed commit and auto-updates projects/MEMORY.md
     const liveCommit = await callTool("commit", {
-      message: "docs(memory): add gizzi project notes\n\nDetailed body.",
-      writes: [{ path: "projects/gizzi.md", content: newProjectContent }],
+      message:
+        "docs(memory): add lasting-trace project notes\n\nDetailed body.",
+      writes: [
+        { path: "projects/lasting-trace.md", content: newProjectContent },
+      ],
       expectedHeadOid: headAfterInit,
     });
     expect(liveCommit.isError).toBeUndefined();
     expect(liveCommit.structuredContent?.committed).toBe(true);
     expect(liveCommit.structuredContent?.verified).toBe(true);
     expect(ghServer.files.get("projects/MEMORY.md")?.content).toContain(
-      "projects/gizzi.md",
+      "projects/lasting-trace.md",
     );
 
     // Config change succeeds with explicit allow_config_change: true

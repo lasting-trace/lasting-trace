@@ -5,7 +5,7 @@ import {
   type MemoryTree,
   normalizeRelPath,
   utf8ByteLength,
-} from "@gizzi/memfs";
+} from "@lasting-trace/memfs";
 import { utf8ToBase64 } from "./crypto.ts";
 import {
   DEFAULT_GITHUB_API_ORIGIN,

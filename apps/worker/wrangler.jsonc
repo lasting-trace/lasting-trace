@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
-  "name": "gizzi-mcp-worker",
+  "name": "lasting-trace-mcp-worker",
   "main": "src/worker.ts",
   "compatibility_date": "2026-11-24",
   // Required by @cloudflare/workers-oauth-provider for SSRF-safe CIMD discovery
@@ -33,17 +33,17 @@
   // Non-secret runtime configuration. Secrets MUST be provisioned via `wrangler secret put`:
   // GITHUB_APP_CLIENT_ID, GITHUB_APP_CLIENT_SECRET, TOKEN_ENCRYPTION_KEY, COOKIE_ENCRYPTION_KEY
   "vars": {
-    "GITHUB_APP_SLUG": "gizzi-memory",
-    "MCP_ORIGIN": "https://mcp.gizzi.app",
-    "SITE_ORIGIN": "https://gizzi.app"
+    "GITHUB_APP_SLUG": "lasting-trace",
+    "MCP_ORIGIN": "https://mcp.lastingtrace.dev",
+    "SITE_ORIGIN": "https://lastingtrace.dev"
   },
   "routes": [
     {
-      "pattern": "mcp.gizzi.app",
+      "pattern": "mcp.lastingtrace.dev",
       "custom_domain": true
     },
     {
-      "pattern": "gizzi.app",
+      "pattern": "lastingtrace.dev",
       "custom_domain": true
     }
   ]

@@ -72,7 +72,7 @@ describe("GitHubClient OAuth exchange, refresh, and installation repo discovery"
 
     const exchanged = await client.exchangeOAuthCode({
       code: "good_code",
-      redirectUri: "https://mcp.gizzi.app/callback",
+      redirectUri: "https://mcp.lastingtrace.dev/callback",
     });
     expect(exchanged).toEqual({
       accessToken: "ghu_access_1",
@@ -85,7 +85,7 @@ describe("GitHubClient OAuth exchange, refresh, and installation repo discovery"
     await expect(
       client.exchangeOAuthCode({
         code: "bad_code",
-        redirectUri: "https://mcp.gizzi.app/callback",
+        redirectUri: "https://mcp.lastingtrace.dev/callback",
       }),
     ).rejects.toMatchObject({ code: "UNAUTHORIZED", status: 401 });
 

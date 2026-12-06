@@ -231,7 +231,7 @@ describe("Codex PR #6 review regressions", () => {
         {
           path: "projects/MEMORY.md",
           content:
-            "Project overview; see [notes](notes.md#arch) and [site](https://gizzi.app) for details.\n\n<!-- MEMFS_INDEX_START -->\n<!-- MEMFS_INDEX_END -->\n",
+            "Project overview; see [notes](notes.md#arch) and [site](https://lastingtrace.dev) for details.\n\n<!-- MEMFS_INDEX_START -->\n<!-- MEMFS_INDEX_END -->\n",
         },
         {
           path: "projects/notes.md",
@@ -246,7 +246,9 @@ describe("Codex PR #6 review regressions", () => {
     expect(plan.nextTree["MEMORY.md"]).toContain(
       "[notes](projects/notes.md#arch)",
     );
-    expect(plan.nextTree["MEMORY.md"]).toContain("[site](https://gizzi.app)");
+    expect(plan.nextTree["MEMORY.md"]).toContain(
+      "[site](https://lastingtrace.dev)",
+    );
     expect(plan.doctor.ok).toBe(true);
   });
 

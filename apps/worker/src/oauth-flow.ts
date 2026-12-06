@@ -21,12 +21,12 @@ import {
   DEFAULT_GITHUB_ORIGIN,
   DEFAULT_MCP_ORIGIN,
   DEFAULT_SITE_ORIGIN,
-  GIZZI_OAUTH_SCOPES,
-  GIZZI_REQUIRED_SCOPES,
-  GIZZI_SCOPE_OFFLINE,
-  GIZZI_SCOPE_READ,
-  GIZZI_SCOPE_WRITE,
   type KVNamespaceLike,
+  LASTING_TRACE_OAUTH_SCOPES,
+  LASTING_TRACE_REQUIRED_SCOPES,
+  LASTING_TRACE_SCOPE_OFFLINE,
+  LASTING_TRACE_SCOPE_READ,
+  LASTING_TRACE_SCOPE_WRITE,
   type OAuthGrantProps,
   resolveOrigin,
   WORKER_SERVICE_NAME,
@@ -56,11 +56,13 @@ import {
 } from "./token-store.ts";
 
 const PICKER_KV_PREFIX = "gh_pick:" as const;
-const PICKER_COOKIE_PREFIX = "__Host-gizzi-picker-" as const;
+const PICKER_COOKIE_PREFIX = "__Host-lasting-trace-picker-" as const;
 const PICKER_TTL_SECONDS = 600;
 const HANDLE_RE = /^[A-Za-z0-9_-]{16,128}$/;
 
-const SUPPORTED_SCOPES_SET: ReadonlySet<string> = new Set(GIZZI_OAUTH_SCOPES);
+const SUPPORTED_SCOPES_SET: ReadonlySet<string> = new Set(
+  LASTING_TRACE_OAUTH_SCOPES,
+);
 
 export type GitHubClientFactory = (env: WorkerEnv) => GitHubClient;
 export type TokenStoreResolver = (
@@ -292,7 +294,7 @@ function clearPickerCookie(name: string): string {
 }
 
 function buildPickerAad(handle: string, cookieToken: string): string {
-  return `gizzi:picker:v1:${handle}:${cookieToken}`;
+  return `lasting-trace:picker:v1:${handle}:${cookieToken}`;
 }
 
 async function createPickerSession(
@@ -430,19 +432,19 @@ async function readFormDataSafe(request: Request): Promise<FormData | null> {
 
 function computeOfferedScopes(requestedScopes: readonly string[]): string[] {
   if (requestedScopes.length === 0) {
-    return [...GIZZI_OAUTH_SCOPES];
+    return [...LASTING_TRACE_OAUTH_SCOPES];
   }
   const requestedSet = new Set(requestedScopes);
-  if (requestedSet.has(GIZZI_SCOPE_WRITE)) {
-    requestedSet.add(GIZZI_SCOPE_READ);
+  if (requestedSet.has(LASTING_TRACE_SCOPE_WRITE)) {
+    requestedSet.add(LASTING_TRACE_SCOPE_READ);
   }
   const ordered: string[] = [];
-  for (const candidate of GIZZI_OAUTH_SCOPES) {
+  for (const candidate of LASTING_TRACE_OAUTH_SCOPES) {
     if (requestedSet.has(candidate)) {
       ordered.push(candidate);
     }
   }
-  return ordered.length > 0 ? ordered : [...GIZZI_REQUIRED_SCOPES];
+  return ordered.length > 0 ? ordered : [...LASTING_TRACE_REQUIRED_SCOPES];
 }
 
 function getOAuthHelpers(env: WorkerEnv): OAuthHelpers {
@@ -497,7 +499,7 @@ async function completeRepoAuthorization(params: {
       scope:
         params.authRequest.scope.length > 0
           ? params.authRequest.scope
-          : [...GIZZI_REQUIRED_SCOPES],
+          : [...LASTING_TRACE_REQUIRED_SCOPES],
       props,
     });
     redirectTo = completed.redirectTo;
@@ -599,7 +601,7 @@ export function createDefaultHandler(
                 renderErrorPage({
                   title: "Redirect URI Not Permitted",
                   message:
-                    "This client's redirect URI is not permitted by Gizzi's authorization policy.",
+                    "This client's redirect URI is not permitted by Lasting Trace's authorization policy.",
                   siteOrigin,
                 }),
                 { status: 400 },
@@ -678,13 +680,13 @@ export function createDefaultHandler(
 
             if (
               submittedScopes.length === 0 ||
-              !submittedScopes.includes(GIZZI_SCOPE_READ)
+              !submittedScopes.includes(LASTING_TRACE_SCOPE_READ)
             ) {
               return htmlResponse(
                 renderErrorPage({
                   title: "Permission Required",
                   message:
-                    "At least read access (memory:read) must be granted to connect Gizzi. Click Back to adjust permissions or click Deny.",
+                    "At least read access (memory:read) must be granted to connect Lasting Trace. Click Back to adjust permissions or click Deny.",
                   siteOrigin,
                 }),
                 { status: 400 },
@@ -1138,7 +1140,7 @@ export function createTokenExchangeCallback(
     options: TokenExchangeCallbackOptions<WorkerEnv>,
   ): Promise<TokenExchangeCallbackResult | undefined> => {
     if (options.grantType === GrantType.AUTHORIZATION_CODE) {
-      if (!options.scope.includes(GIZZI_SCOPE_OFFLINE)) {
+      if (!options.scope.includes(LASTING_TRACE_SCOPE_OFFLINE)) {
         return { refreshTokenTTL: 0 };
       }
       return undefined;
@@ -1151,7 +1153,7 @@ export function createTokenExchangeCallback(
     if (!isValidOAuthGrantProps(options.props)) {
       throw new OAuthError("invalid_grant", {
         description:
-          "Grant properties are invalid or outdated; please reconnect Gizzi.",
+          "Grant properties are invalid or outdated; please reconnect Lasting Trace.",
       });
     }
 
@@ -1172,14 +1174,14 @@ export function createTokenExchangeCallback(
       if (error instanceof GitHubAuthExpiredError) {
         throw new OAuthError("invalid_grant", {
           description:
-            "GitHub authorization expired or was revoked; please reconnect Gizzi.",
+            "GitHub authorization expired or was revoked; please reconnect Lasting Trace.",
         });
       }
       if (error instanceof GitHubApiError) {
         if (error.code === "UNAUTHORIZED") {
           throw new OAuthError("invalid_grant", {
             description:
-              "GitHub rejected the authorization; please reconnect Gizzi.",
+              "GitHub rejected the authorization; please reconnect Lasting Trace.",
           });
         }
         if (error.code === "RATE_LIMITED") {

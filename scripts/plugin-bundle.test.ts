@@ -123,6 +123,17 @@ describe("Lasting Trace Antigravity plugin bundle", () => {
     });
   });
 
+  it("keeps release-please managed JSON manifests byte-compatible with JSON.stringify", () => {
+    for (const relPath of [
+      "plugin/plugin.json",
+      ".release-please-manifest.json",
+    ]) {
+      const raw = readFileSync(path.join(REPO_ROOT, relPath), "utf8");
+      const reserialized = `${JSON.stringify(JSON.parse(raw), null, 2)}\n`;
+      expect(raw).toBe(reserialized);
+    }
+  });
+
   it("ships read-only specialist subagents with shell execution disabled", () => {
     for (const agentFile of [
       "agents/lasting-trace-reflector.md",

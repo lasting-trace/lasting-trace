@@ -2067,4 +2067,154 @@ describe("Worker Layer 2 — OAuth 2.1, Host Isolation, Consent & Repo Picker", 
     expect(kv.data.has("token:u1:missing-grant:orphan1")).toBe(false);
     expect(kv.data.has("lasting-trace:purge_cursor:v1")).toBe(false);
   });
+
+  it("offers offline_access on consent by default when MCP clients only request resource scopes", async () => {
+    const kv = new TestKv();
+    const env = createTestEnv(kv);
+    const app = createWorkerApp({
+      createGitHubClient: (e) =>
+        new GitHubClient({
+          clientId: e.GITHUB_APP_CLIENT_ID,
+          clientSecret: e.GITHUB_APP_CLIENT_SECRET,
+          apiOrigin: GITHUB_API_ORIGIN,
+          webOrigin: GITHUB_ORIGIN,
+          fetchImpl: createMockGitHubFetch({
+            repos: [
+              {
+                id: 701,
+                fullName: "kaaloo/agent-memory",
+                defaultBranch: "main",
+                private: true,
+                canWrite: true,
+              },
+            ],
+          }),
+        }),
+    });
+
+    const client = await registerDcrClient(app, env, {
+      clientName: "Google Antigravity",
+      redirectUris: [ANTIGRAVITY_CLOUD_CALLBACK],
+    });
+
+    // 1. Read-only client requesting only `memory:read` sees `offline_access` but NOT `memory:write`
+    const roVerifier = "ro_offline_verifier_abcdefghijklmnopqrstuvwxyz_01234";
+    const roChallenge = await sha256Base64Url(roVerifier);
+    const roAuthUrl = new URL(`${MCP_ORIGIN}/authorize`);
+    roAuthUrl.searchParams.set("response_type", "code");
+    roAuthUrl.searchParams.set("client_id", client.client_id);
+    roAuthUrl.searchParams.set("redirect_uri", ANTIGRAVITY_CLOUD_CALLBACK);
+    roAuthUrl.searchParams.set("scope", "memory:read");
+    roAuthUrl.searchParams.set("state", "ro-state");
+    roAuthUrl.searchParams.set("code_challenge", roChallenge);
+    roAuthUrl.searchParams.set("code_challenge_method", "S256");
+    roAuthUrl.searchParams.set("resource", `${MCP_ORIGIN}/mcp`);
+
+    const roConsent = await app.fetch(
+      new Request(roAuthUrl),
+      env,
+      createExecCtx(),
+    );
+    expect(roConsent.status).toBe(200);
+    const roHtml = await roConsent.text();
+    expect(roHtml).toContain('value="memory:read" checked');
+    expect(roHtml).toContain('value="offline_access" checked');
+    expect(roHtml).not.toContain('value="memory:write"');
+
+    // 2. Typical MCP client (e.g. agy) discovering resource scopes `memory:read memory:write`
+    //    omits `offline_access`, yet consent offers all 3 checkboxes checked and issues a refresh_token
+    const rwVerifier = "rw_offline_verifier_abcdefghijklmnopqrstuvwxyz_01234";
+    const rwChallenge = await sha256Base64Url(rwVerifier);
+    const jar = new CookieJar();
+    const rwAuthUrl = new URL(`${MCP_ORIGIN}/authorize`);
+    rwAuthUrl.searchParams.set("response_type", "code");
+    rwAuthUrl.searchParams.set("client_id", client.client_id);
+    rwAuthUrl.searchParams.set("redirect_uri", ANTIGRAVITY_CLOUD_CALLBACK);
+    rwAuthUrl.searchParams.set("scope", "memory:read memory:write");
+    rwAuthUrl.searchParams.set("state", "agy-state");
+    rwAuthUrl.searchParams.set("code_challenge", rwChallenge);
+    rwAuthUrl.searchParams.set("code_challenge_method", "S256");
+    rwAuthUrl.searchParams.set("resource", `${MCP_ORIGIN}/mcp`);
+
+    const rwConsent = await app.fetch(
+      new Request(rwAuthUrl),
+      env,
+      createExecCtx(),
+    );
+    expect(rwConsent.status).toBe(200);
+    jar.ingest(rwConsent);
+    const rwHtml = await rwConsent.text();
+    expect(rwHtml).toContain('value="memory:read" checked');
+    expect(rwHtml).toContain('value="memory:write" checked');
+    expect(rwHtml).toContain('value="offline_access" checked');
+
+    const handle = extractHiddenInput(rwHtml, "handle");
+    const approveForm = new URLSearchParams();
+    approveForm.append("handle", handle);
+    approveForm.append("decision", "approve");
+    approveForm.append("scope", "memory:read");
+    approveForm.append("scope", "memory:write");
+    approveForm.append("scope", "offline_access");
+
+    const approveRes = await app.fetch(
+      new Request(`${MCP_ORIGIN}/authorize`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+          Cookie: jar.header(),
+        },
+        body: approveForm.toString(),
+      }),
+      env,
+      createExecCtx(),
+    );
+    expect(approveRes.status).toBe(302);
+    jar.ingest(approveRes);
+    const ghState =
+      new URL(approveRes.headers.get("Location") ?? "").searchParams.get(
+        "state",
+      ) ?? "";
+
+    const cbRes = await app.fetch(
+      new Request(
+        `${MCP_ORIGIN}/callback?code=gh_code_agy&state=${encodeURIComponent(ghState)}`,
+        { headers: { Cookie: jar.header() } },
+      ),
+      env,
+      createExecCtx(),
+    );
+    expect(cbRes.status).toBe(302);
+    const clientRedirect = new URL(cbRes.headers.get("Location") ?? "");
+    expect(clientRedirect.origin + clientRedirect.pathname).toBe(
+      ANTIGRAVITY_CLOUD_CALLBACK,
+    );
+    const authCode = clientRedirect.searchParams.get("code") ?? "";
+    expect(authCode.length).toBeGreaterThan(8);
+
+    const tokenRes = await app.fetch(
+      new Request(`${MCP_ORIGIN}/oauth/token`, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          grant_type: "authorization_code",
+          client_id: client.client_id,
+          code: authCode,
+          redirect_uri: ANTIGRAVITY_CLOUD_CALLBACK,
+          code_verifier: rwVerifier,
+          resource: `${MCP_ORIGIN}/mcp`,
+        }).toString(),
+      }),
+      env,
+      createExecCtx(),
+    );
+    expect(tokenRes.status).toBe(200);
+    const tokenBody = (await tokenRes.json()) as {
+      access_token: string;
+      refresh_token?: string;
+      scope: string;
+    };
+    expect(tokenBody.scope).toBe("memory:read memory:write offline_access");
+    expect(typeof tokenBody.refresh_token).toBe("string");
+    expect((tokenBody.refresh_token ?? "").length).toBeGreaterThan(16);
+  });
 });

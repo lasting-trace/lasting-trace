@@ -8,11 +8,11 @@
   "observability": {
     "enabled": true
   },
-  // Provision KV via `wrangler kv namespace create OAUTH_KV` and bind its ID here
+  // Production Cloudflare KV namespace for OAuth grants and encrypted GitHub tokens
   "kv_namespaces": [
     {
       "binding": "OAUTH_KV",
-      "id": "REPLACE_WITH_OAUTH_KV_NAMESPACE_ID"
+      "id": "a075f2fbbd474f488f5468b2f5674ec2"
     }
   ],
   // Free-tier safe rate limiting (zero KV writes per MCP request)

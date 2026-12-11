@@ -430,6 +430,14 @@ async function readFormDataSafe(request: Request): Promise<FormData | null> {
   }
 }
 
+/**
+ * Compute scopes offered on the OAuth consent page.
+ * Always offers `offline_access` (opt-outable on the form) because RFC 9728
+ * Protected Resource Metadata intentionally omits `offline_access`, so MCP
+ * clients like Antigravity request only resource scopes (`memory:read`,
+ * `memory:write`). Never escalates a read-only `memory:read` request to
+ * `memory:write`.
+ */
 function computeOfferedScopes(requestedScopes: readonly string[]): string[] {
   if (requestedScopes.length === 0) {
     return [...LASTING_TRACE_OAUTH_SCOPES];
@@ -438,13 +446,13 @@ function computeOfferedScopes(requestedScopes: readonly string[]): string[] {
   if (requestedSet.has(LASTING_TRACE_SCOPE_WRITE)) {
     requestedSet.add(LASTING_TRACE_SCOPE_READ);
   }
-  const ordered: string[] = [];
-  for (const candidate of LASTING_TRACE_OAUTH_SCOPES) {
-    if (requestedSet.has(candidate)) {
-      ordered.push(candidate);
-    }
+  const resourceScopes = LASTING_TRACE_REQUIRED_SCOPES.filter((scope) =>
+    requestedSet.has(scope),
+  );
+  if (resourceScopes.length === 0) {
+    return [...LASTING_TRACE_OAUTH_SCOPES];
   }
-  return ordered.length > 0 ? ordered : [...LASTING_TRACE_REQUIRED_SCOPES];
+  return [...resourceScopes, LASTING_TRACE_SCOPE_OFFLINE];
 }
 
 function getOAuthHelpers(env: WorkerEnv): OAuthHelpers {
